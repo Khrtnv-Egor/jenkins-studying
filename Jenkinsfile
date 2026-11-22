@@ -9,17 +9,17 @@ pipeline {
       steps {
         echo 'Running on agent...'
         sh 'hostname'
-        sh '$WORKSPACE'
-	sh '$NODE_NAME'
+        sh 'echo $WORKSPACE'
+	sh 'echo $NODE_NAME'
       }
     }
     stage('Build Info') {
       agent any
       steps {
         echo 'Build information...'
-	sh '$BUILD_NUMBER'
-	sh '$BUILD_ID'
-	sh '$BUILD_URL'
+	sh 'echo $BUILD_NUMBER'
+	sh 'echo $BUILD_ID'
+	sh 'echo $BUILD_URL'
       }
     }
   }
