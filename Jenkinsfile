@@ -2,35 +2,18 @@
 // Мой первый пайплайн
 
 pipeline {
-  agent none
+  agent any
   stages {
-    stage('Check Agent') {
-      agent any
+    stage('Variables Demo') {
       steps {
-        echo 'Running on agent...'
-        sh 'hostname'
-        sh 'echo $WORKSPACE'
-	sh 'echo $NODE_NAME'
-      }
-    }
-    stage('Build Info') {
-      agent any
-      steps {
-        echo 'Build information...'
-	sh 'echo $BUILD_NUMBER'
-	sh 'echo $BUILD_ID'
-	sh 'echo $BUILD_URL'
-      }
-    }
-    stage('System Details') {
-      agent any
-      steps {
-	sh 'uname -a'
-	sh 'whoami'
-	sh 'pwd'
- 	sh 'ls -la'
-	echo 'Memory check skipped'
-	sh 'date'
+	script {
+	  def appName = "MyApplication"
+	  def port = 8080
+	  def isProduction = false
+	  echo "$appName"
+	  echo "$port"
+	  echo "$isProduction"
+	}	  
       }
     }
   }
