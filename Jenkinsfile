@@ -36,6 +36,15 @@ pipeline {
 	}
       }
     }
+    stage ("Display Version") {
+      steps {
+	script {
+	  echo "Using version $env.APP_VERSION"
+	  def imageName = "myapp:1.0.X"
+	  echo "Docker image would be: $imageName"
+	}
+      }
+    }
   }
 } 
 
