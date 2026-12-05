@@ -17,10 +17,10 @@ pipeline {
       steps {
 	script {
 	  def message = "Jenkins Pipeline Tutorial"
-	  echo "$message.length()"
-	  echo "$message.toUpperCase()"
-	  echo "$message.toLowerCase()"
-	  def new_message = "$message.replace('Tutorial', 'Course')"
+	  echo "${message.length()}"
+	  echo "${message.toUpperCase()}"
+	  echo "${message.toLowerCase()}"
+	  def new_message = "${message.replace('Tutorial', 'Course')}"
 	  echo "$message"
 	  echo "$new_message"
 	}
@@ -42,6 +42,17 @@ pipeline {
 	  echo "Using version $env.APP_VERSION"
 	  def imageName = "myapp:1.0.X"
 	  echo "Docker image would be: $imageName"
+	}
+      }
+    }
+    stage ("Jenkins Info") {
+      steps {
+	script {
+	  echo "Beuatiful output: $env.BUILD_NUMBER"
+	  echo "Two: $env.BUILD_ID"
+	  echo "FREE: $env.JOB_NAME"
+	  echo "$env.WORKSPACE"
+	  echo "$env.BUILD_URL"
 	}
       }
     }
