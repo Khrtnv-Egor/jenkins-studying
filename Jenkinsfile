@@ -6,7 +6,7 @@ pipeline {
       echo 'Starting WebStore CI/CD Pipeline'
       sh 'mkdir build test-reports artifacts'
       sh 'date'
-      eche "${NODE_NAME} and ${WORK_SPACE}"
+      echo "${NODE_NAME} and ${WORK_SPACE}"
 }	
 }
     stage('Generate Version'){
@@ -14,7 +14,7 @@ pipeline {
         script {
 	  def minor = 1
 	  def major = 2
-	  def env.APP_VERSION = "${env.BUILD_NUMBER}.${minor} ${env.GIT_COMMIT.take(7)}"
+	  env.APP_VERSION = "${env.BUILD_NUMBER}.${minor} ${env.GIT_COMMIT.take(7)}"
 	  echo "${env.APP_VERSION}"
 }
 }
