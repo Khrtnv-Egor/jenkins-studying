@@ -1,81 +1,85 @@
 pipeline {
   agent any
   stages {
-    stage('Variables Demo') {
+    stage('Preparation') {
       steps {
-	script {
-	  def appName = "MyApplication"
-	  def port = 8080
-	  def isProduction = false
-	  echo "$appName"
-	  echo "$port"
-	  echo "$isProduction"
-	}	  
-      }
-    }
-    stage('String Operations') {
-      steps {
-	script {
-	  def message = "Jenkins Pipeline Tutorial"
-	  echo "${message.length()}"
-	  echo "${message.toUpperCase()}"
-	  echo "${message.toLowerCase()}"
-	  def new_message = "${message.replace('Tutorial', 'Course')}"
-	  echo "$message"
-	  echo "$new_message"
-	}
-      }
-    }
-    stage('Build Version') {
-      steps{
-	script {
-	  def major = '1'
-	  def minor = '0'
-	  env.APP_VERSION = "$major" + "." + "$minor" + "." + "$env.BUILD_NUMBER"
-	  echo "Application version: $env.APP_VERSION"
-	}
-      }
-    }
-    stage ("Display Version") {
-      steps {
-	script {
-	  echo "Using version $env.APP_VERSION"
-	  def imageName = "myapp:1.0.X"
-	  echo "Docker image would be: $imageName"
-	}
-      }
-    }
-    stage ("Jenkins Info") {
-      steps {
-	script {
-	  echo "Beuatiful output: $env.BUILD_NUMBER"
-	  echo "Two: $env.BUILD_ID"
-	  echo "FREE: $env.JOB_NAME"
-	  echo "$env.WORKSPACE"
-	  echo "$env.BUILD_URL"
-	}
-      }
-    }
-    stage('Generate Config') {
-    steps {
-        script {
-            def config = """
-app:
-  name: ${env.APP_VERSION}
-  port: 8080
-
-build:
-  number: ${env.BUILD_NUMBER}
-  date: ${new Date()}
-"""
-            echo "Generated config:"
-            echo config
-
-            writeFile file: 'config.yaml', text: config
-            sh 'cat config.yaml'
-        }
-    }
+      echo 'Starting WebStore CI/CD Pipeline'
+      sh 'mkdir build test-reports artifacts'
+      sh 'date'
+      eche "${NODE_NAME} and ${WORK_SPACE}"
+}	
 }
-  }
+    stage('Generate Version'){
+      steps{
+        script {
+	  def minor = 1
+	  def major = 2
+	  def env.APP_VERSION = "${env.BUILD_NUMBER}.${minor} ${env.GIT_COMMIT.take(7)}"
+	  echo "${env.APP_VERSION}"
+}
+}
+}
+    stage('Build Application') {
+	steps{
+	  script {
+	    echo "Building WebStore version ${env.APP_VERSION}"
+	    sh "echo ${env.APP_VERSION } >> build/version.txt"
+	    sh "echo WebStore Application Binary >> build/app.jar"
+	    sh "ls -la build/"
+	    echo "Build completed successfully
+}
+}
+}
+    stage('Unit Tests') {
+	steps {
+	  echo 'Running unit tests...'
+	  sh 'echo Unit tests: PASSED >> test-reports/unit-tests.xml'
+	  sh 'sleep 2'
+	  echo 'Unit tests completed'
+}
+}
+    stage('Integration Tests') {
+	steps {
+	echo 'Running integration tests...'
+	sh 'echo Integration tests: PASSED >> test-reports/integration-tests.xml'
+	sh 'sleep 3'
+	echo 'Integration tests completed'
+}
+}
+    stage('Package Artifacts'){
+	steps{
+	  script{
+	    def artifactName = "webstore-${env.APP_VERSION}.tar.gz"
+	    echo "Creating artifact: ${artifactName}"
+	    sh "tar -czf artifacts/artifactsArchive build/ test-reports/"
+	    sh "ls -lh artifacts/artifactsArchive"
+	    echo "Artifact ready for Deployment"
+}
+}
+}
+    stage('Summary') {
+	steps {
+	  script {
+	    echo '=== Build Summary ==='
+	    echo "Application: WebStore"
+	    echo "Version: ${env.APP_VERSION}"
+	    echo "Build Number: ${env.BUILD_NUMBER}"
+	    echo "Nuild URL: ${env.BUILD_URL}"
+	    echo "Status: SUCCESS"
+	    echo "=== End of Pipeline"
+}
+}
+}
+    stage('Cleanup') {
+	when {
+	expression { currentBuild.result == null || currentBuild.result == 'SUCCESS' }
+}
+	steps{
+	  sh 'rm -rf build/ test-reports/'
+	  sh 'ls -lh
+}
+}
+}  
+}
 } 
 
