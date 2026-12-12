@@ -4,9 +4,9 @@ pipeline {
     stage('Preparation') {
       steps {
       echo 'Starting WebStore CI/CD Pipeline'
-      sh 'mkdir build test-reports artifacts'
+      sh 'mkdir -p build test-reports artifacts'
       sh 'date'
-      echo "${NODE_NAME} and ${WORK_SPACE}"
+      echo "${NODE_NAME} and ${WORKSPACE}"
 }	
 }
     stage('Generate Version'){
@@ -14,7 +14,7 @@ pipeline {
         script {
 	  def minor = 1
 	  def major = 2
-	  env.APP_VERSION = "${env.BUILD_NUMBER}.${minor} ${env.GIT_COMMIT.take(7)}"
+	  env.APP_VERSION = "${env.BUILD_NUMBER}.${minor}-${env.GIT_COMMIT.take(7)}"
 	  echo "${env.APP_VERSION}"
 }
 }
@@ -26,7 +26,7 @@ pipeline {
 	    sh "echo ${env.APP_VERSION } >> build/version.txt"
 	    sh "echo WebStore Application Binary >> build/app.jar"
 	    sh "ls -la build/"
-	    echo "Build completed successfully
+	    echo "Build completed successfully"
 }
 }
 }
@@ -51,8 +51,8 @@ pipeline {
 	  script{
 	    def artifactName = "webstore-${env.APP_VERSION}.tar.gz"
 	    echo "Creating artifact: ${artifactName}"
-	    sh "tar -czf artifacts/artifactsArchive build/ test-reports/"
-	    sh "ls -lh artifacts/artifactsArchive"
+	    sh "tar -czf artifacts/${artifactName} build/ test-reports/"
+	    sh "ls -lh artifacts/${artifactName}"
 	    echo "Artifact ready for Deployment"
 }
 }
@@ -64,7 +64,7 @@ pipeline {
 	    echo "Application: WebStore"
 	    echo "Version: ${env.APP_VERSION}"
 	    echo "Build Number: ${env.BUILD_NUMBER}"
-	    echo "Nuild URL: ${env.BUILD_URL}"
+	    echo "Build URL: ${env.BUILD_URL}"
 	    echo "Status: SUCCESS"
 	    echo "=== End of Pipeline"
 }
@@ -76,10 +76,9 @@ pipeline {
 }
 	steps{
 	  sh 'rm -rf build/ test-reports/'
-	  sh 'ls -lh
+	  sh 'ls -lh'
 }
 }
 }  
 }
-} 
 
